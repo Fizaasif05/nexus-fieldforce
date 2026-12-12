@@ -14,7 +14,7 @@
     "seed": "tsx src/scripts/seed.ts"
   },
   "dependencies": {
-    "@vercel/node": "^^2.0.0",
+    "@vercel/node": "^2.0.0",
     "@nexus/shared-types": "workspace:*",
     "bcrypt": "^5.1.1",
     "cookie-parser": "^1.4.7",
