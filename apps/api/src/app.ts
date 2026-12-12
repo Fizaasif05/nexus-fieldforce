@@ -1,32 +1,32 @@
-﻿import express from "express";
-import helmet from "helmet";
-import cors from "cors";
-import cookieParser from "cookie-parser";
-import mongoSanitize from "express-mongo-sanitize";
-import hpp from "hpp";
-import rateLimit from "express-rate-limit";
-import { pinoHttp } from "pino-http";
+﻿import express from 'express';
+const helmet = require('helmet');
+import cors from 'cors';
+import cookieParser from 'cookie-parser';
+import mongoSanitize from 'express-mongo-sanitize';
+import hpp from 'hpp';
+const rateLimit = require('express-rate-limit');
+import { pinoHttp } from 'pino-http';
 // xss-clean has no types; import as default
 // eslint-disable-next-line @typescript-eslint/ban-ts-comment
 // @ts-ignore - no type declarations for xss-clean
-import xssClean from "xss-clean";
-import { env } from "./config/env.js";
-import { logger } from "./lib/logger.js";
-import { healthRouter } from "./routes/health.js";
-import { authRouter } from "./routes/auth.js";
-import { shopsRouter } from "./routes/shops.js";
-import { routesRouter } from "./routes/routes.js";
-import { visitsRouter } from "./routes/visits.js";
-import { ordersRouter } from "./routes/orders.js";
-import { managerRouter } from "./routes/manager.js";
-import { uploadsRouter } from "./routes/uploads.js";
-import { errorHandler, notFoundHandler } from "./middleware/error.js";
+import xssClean from 'xss-clean';
+import { env } from './config/env.js';
+import { logger } from './lib/logger.js';
+import { healthRouter } from './routes/health.js';
+import { authRouter } from './routes/auth.js';
+import { shopsRouter } from './routes/shops.js';
+import { routesRouter } from './routes/routes.js';
+import { visitsRouter } from './routes/visits.js';
+import { ordersRouter } from './routes/orders.js';
+import { managerRouter } from './routes/manager.js';
+import { uploadsRouter } from './routes/uploads.js';
+import { errorHandler, notFoundHandler } from './middleware/error.js';
 
 export function createApp() {
   const app = express();
 
   // If behind a proxy in future, this enables correct IP handling for rate limits.
-  app.set("trust proxy", 1);
+  app.set('trust proxy', 1);
 
   // 1) Security headers
   app.use(helmet());
@@ -39,17 +39,17 @@ export function createApp() {
         if (!origin || env.corsOrigins.includes(origin)) {
           return callback(null, true);
         }
-        return callback(new Error("CORS origin not allowed"));
+        return callback(new Error('CORS origin not allowed'));
       },
       credentials: true,
-      methods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
-      allowedHeaders: ["Content-Type", "Authorization"],
+      methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
+      allowedHeaders: ['Content-Type', 'Authorization'],
     }),
   );
 
   // 3) Body parsing + cookies
-  app.use(express.json({ limit: "1mb" }));
-  app.use(express.urlencoded({ extended: false, limit: "1mb" }));
+  app.use(express.json({ limit: '1mb' }));
+  app.use(express.urlencoded({ extended: false, limit: '1mb' }));
   app.use(cookieParser());
 
   // 4) Sanitization / pollution protection
@@ -62,7 +62,7 @@ export function createApp() {
     pinoHttp({
       logger,
       autoLogging: {
-        ignore: (req) => req.url === "/health",
+        ignore: (req) => req.url === '/health',
       },
     }),
   );
@@ -70,21 +70,21 @@ export function createApp() {
   // 6) Rate limits (general + auth)
   const generalLimiter = rateLimit({
     windowMs: env.RATE_LIMIT_WINDOW_MS,
-    max: env.NODE_ENV === "test" ? 10000 : env.RATE_LIMIT_MAX,
+    max: env.NODE_ENV === 'test' ? 10000 : env.RATE_LIMIT_MAX,
     standardHeaders: true,
     legacyHeaders: false,
-    message: { success: false, message: "Too many requests", code: "RATE_LIMITED" },
+    message: { success: false, message: 'Too many requests', code: 'RATE_LIMITED' },
   });
   const authLimiter = rateLimit({
     windowMs: env.RATE_LIMIT_WINDOW_MS,
-    max: env.NODE_ENV === "test" ? 10000 : env.AUTH_RATE_LIMIT_MAX,
+    max: env.NODE_ENV === 'test' ? 10000 : env.AUTH_RATE_LIMIT_MAX,
     standardHeaders: true,
     legacyHeaders: false,
-    message: { success: false, message: "Too many auth attempts", code: "AUTH_RATE_LIMITED" },
+    message: { success: false, message: 'Too many auth attempts', code: 'AUTH_RATE_LIMITED' },
   });
 
   app.use(generalLimiter);
-  app.use("/auth", authLimiter);
+  app.use('/auth', authLimiter);
 
   // 7) Routes
   app.use(healthRouter);
