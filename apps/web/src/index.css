@@ -1,0 +1,68 @@
+﻿@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root, [data-theme="light"] {
+  --bg: #f8fafc; --card: #ffffff; --text: #0f172a; --muted: #64748b; --primary: #4f46e5; --border: #e2e8f0;
+}
+[data-theme="dark"] {
+  --bg: #0b1020; --card: #111827; --text: #e5e7eb; --muted: #94a3b8; --primary: #818cf8; --border: #1f2937;
+}
+
+:root {
+  --nf-bg: var(--bg);
+  --nf-surface: var(--card);
+  --nf-surface-elevated: color-mix(in srgb, var(--card) 86%, var(--text));
+  --nf-accent: var(--primary);
+  --nf-accent-soft: color-mix(in srgb, var(--primary) 18%, transparent);
+  --nf-warn: #F59E0B;
+  --nf-danger: #EF4444;
+  --nf-text: var(--text);
+  --nf-muted: var(--muted);
+  --nf-border: color-mix(in srgb, var(--border) 80%, transparent);
+  --nf-glass: color-mix(in srgb, var(--card) 72%, transparent);
+  --nf-radius-card: 16px;
+  --nf-radius-button: 10px;
+  --nf-shadow-card: 0 8px 24px rgba(0, 0, 0, 0.25);
+}
+
+* { box-sizing: border-box; }
+html, body, #root { height: 100%; }
+body {
+  margin: 0;
+  font-family: Inter, system-ui, -apple-system, sans-serif;
+  background: var(--nf-bg);
+  color: var(--nf-text);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+.glass {
+  background: var(--nf-glass);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid var(--nf-border);
+}
+
+/* Form controls: always readable (white bg + dark text) */
+input, select, textarea {
+  background-color: #ffffff !important;
+  color: #0f172a !important; /* Dark slate text */
+  border: 1px solid #cbd5e1 !important;
+}
+input::placeholder, textarea::placeholder {
+  color: #64748b !important; /* Gray placeholder */
+}
+select option {
+  color: #0f172a;
+  background-color: #ffffff;
+}
+input:-webkit-autofill,
+input:-webkit-autofill:hover,
+input:-webkit-autofill:focus,
+textarea:-webkit-autofill,
+select:-webkit-autofill {
+  -webkit-text-fill-color: #0f172a !important;
+  -webkit-box-shadow: 0 0 0px 1000px #ffffff inset !important;
+  transition: background-color 9999s ease-in-out 0s;
+}
