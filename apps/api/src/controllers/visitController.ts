@@ -27,6 +27,7 @@ export async function visitReportPdfHandler(req: AuthedRequest, res: Response) {
   const filename = `VisitReport_${id}.pdf`;
 
   // Lazy import so API can still boot without puppeteer installed in some envs.
+// @ts-ignore
   let puppeteer: any;
   try {
     puppeteer = (await import("puppeteer")).default ?? (await import("puppeteer"));
