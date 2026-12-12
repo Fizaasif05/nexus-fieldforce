@@ -1,16 +1,16 @@
 {
   "version": 2,
-  "buildCommand": "npm run build",
+  "buildCommand": "cd ../.. && npx pnpm install && npx pnpm --filter @nexus/shared-types build && npx pnpm --filter @nexus/ui-tokens build && npx pnpm --filter @nexus/api build",
   "builds": [
     {
       "src": "dist/server.js",
       "use": "@vercel/node"
     }
   ],
-  "routes": [
+  "rewrites": [
     {
-      "src": "/(.*)",
-      "dest": "dist/server.js"
+      "source": "/(.*)",
+      "destination": "/dist/server.js"
     }
   ]
 }
