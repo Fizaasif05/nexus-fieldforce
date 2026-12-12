@@ -1,6 +1,7 @@
 {
   "name": "@nexus/api",
   "version": "0.1.0",
+  "main": "dist/server.js",
   "private": true,
   "type": "module",
   "scripts": {
