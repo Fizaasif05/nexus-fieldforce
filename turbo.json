@@ -1,5 +1,13 @@
 {
   "$schema": "https://turbo.build/schema.json",
+  "globalDependencies": ["**/*.ts", "**/*.js", "pnpm-lock.yaml"],
+  "env": {
+    "NODE_ENV": "production",
+    "VERCEL": "1",
+    "PORT": "3000",
+    "DATABASE_URL": "",
+    "CORS_ORIGINS": ""
+  },
   "tasks": {
     "build": {
       "dependsOn": ["^build"],
