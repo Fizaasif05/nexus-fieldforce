@@ -1,10 +1,10 @@
 ﻿import express from 'express';
-const helmet = require('helmet');
+import helmet from 'helmet';
 import cors from 'cors';
 import cookieParser from 'cookie-parser';
 import mongoSanitize from 'express-mongo-sanitize';
 import hpp from 'hpp';
-const rateLimit = require('express-rate-limit');
+import rateLimit from 'express-rate-limit';
 import { pinoHttp } from 'pino-http';
 // xss-clean has no types; import as default
 // eslint-disable-next-line @typescript-eslint/ban-ts-comment
