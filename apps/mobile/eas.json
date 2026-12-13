@@ -11,8 +11,7 @@
       },
       "env": {
         "EXPO_PUBLIC_API_URL": "https://nexus-fieldforce-api.onrender.com"
-      },
-      "prebuildCommand": "npx expo-doctor && npx expo prebuild --clean"
+      }
     },
     "production": {
       "android": {
