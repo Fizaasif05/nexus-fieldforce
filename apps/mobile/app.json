@@ -42,6 +42,7 @@
         "projectId": "7efbc1f9-1b42-44e8-9af6-433b7a0cb1ee"
       }
     },
-    "owner": "fizaasif"
+    "owner": "fizaasif",
+    "plugins": ["expo-router", "expo-secure-store"]
   }
 }
