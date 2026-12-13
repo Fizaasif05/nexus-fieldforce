@@ -58,3 +58,7 @@ Thumbs.db
 # Local portable toolchains
 .tools/
 
+
+*.apk
+body.json
+output*.txt

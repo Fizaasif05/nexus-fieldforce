@@ -1,19 +1,18 @@
-﻿import axios, { type AxiosError, type InternalAxiosRequestConfig } from "axios";
-import { Platform } from "react-native";
-import { clearTokens, getAccessToken, getRefreshToken, setTokens } from "./storage";
+﻿import axios, { type AxiosError, type InternalAxiosRequestConfig } from 'axios';
+import { Platform } from 'react-native';
+import { clearTokens, getAccessToken, getRefreshToken, setTokens } from './storage';
 
-const API_URL = Platform.OS === "web"
-  ? "http://localhost:4000"
-  : "http://192.168.100.42:4000"; // Keep the IP for physical phone
+// Local development fallback (sirf tab use hota hai jab EXPO_PUBLIC_API_URL set na ho)
+const API_URL = Platform.OS === 'web' ? 'http://localhost:4000' : 'http://192.168.100.42:4000'; // Keep the IP for physical phone
 
-const baseURL =
-  (globalThis as { process?: { env?: Record<string, string | undefined> } }).process?.env?.EXPO_PUBLIC_API_URL ||
-  API_URL;
+// IMPORTANT: Metro sirf seedha `process.env.EXPO_PUBLIC_*` ko build mein inline karta hai.
+// `globalThis.process...` use karne se value APK mein nahi aati.
+const baseURL = process.env.EXPO_PUBLIC_API_URL || API_URL;
 
 export const http = axios.create({
   baseURL,
-  timeout: 15000,
-  headers: { "Content-Type": "application/json" },
+  timeout: 30000, // Render free tier cold start ke liye zyada timeout
+  headers: { 'Content-Type': 'application/json' },
 });
 
 let accessToken: string | null = null;
@@ -42,10 +41,10 @@ async function refreshAccessToken(): Promise<string | null> {
         return null;
       }
       try {
-        const res = await http.post<{ success: true; data: { accessToken: string; refreshToken: string } }>(
-          "/auth/refresh",
-          { refreshToken },
-        );
+        const res = await http.post<{
+          success: true;
+          data: { accessToken: string; refreshToken: string };
+        }>('/auth/refresh', { refreshToken });
         const nextAccess = res.data.data.accessToken;
         const nextRefresh = res.data.data.refreshToken;
         accessToken = nextAccess;
@@ -75,9 +74,16 @@ http.interceptors.response.use(
   (res) => res,
   async (error: AxiosError) => {
     const status = error.response?.status;
-    const original = error.config as (InternalAxiosRequestConfig & { _retry?: boolean }) | undefined;
-    const url = original?.url ?? "";
-    if (status === 401 && original && !original._retry && !url.includes("/auth/login") && !url.includes("/auth/refresh")) {
+    const original = error.config as
+      (InternalAxiosRequestConfig & { _retry?: boolean }) | undefined;
+    const url = original?.url ?? '';
+    if (
+      status === 401 &&
+      original &&
+      !original._retry &&
+      !url.includes('/auth/login') &&
+      !url.includes('/auth/refresh')
+    ) {
       original._retry = true;
       const newToken = await refreshAccessToken();
       if (newToken) {
@@ -101,7 +107,7 @@ export async function apiPost<T, B = unknown>(url: string, body?: B): Promise<T>
 
 export function getApiErrorMessage(err: unknown): string {
   const e = err as { response?: { data?: { message?: string; code?: string } }; message?: string };
-  return e?.response?.data?.message || e?.message || "Something went wrong";
+  return e?.response?.data?.message || e?.message || 'Something went wrong';
 }
 
 export function getBaseUrl() {
