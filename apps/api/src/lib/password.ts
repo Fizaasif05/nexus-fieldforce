@@ -1,11 +1,11 @@
-import bcrypt from "bcrypt";
+import bcrypt from 'bcryptjs';
 
 const SALT_ROUNDS = 12;
 const MIN_PASSWORD_LENGTH = 8;
 
 export function assertStrongPassword(password: string): void {
   if (password.length < MIN_PASSWORD_LENGTH) {
-    throw new Error("Password does not meet minimum length");
+    throw new Error('Password does not meet minimum length');
   }
 }
 
