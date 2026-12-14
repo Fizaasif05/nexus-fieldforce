@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { motion } from 'framer-motion';
 import { ReceiptText, ShoppingBag, Store } from 'lucide-react';
-import { getManagerAgents, getOrders, type Order } from '../lib/api/endpoints';
+import { getManagerAgents, getOrders, type Order, type AgentSummary } from '../lib/api/endpoints';
 import * as XLSX from 'xlsx';
 import {
   PageHeader,
@@ -60,7 +60,10 @@ export function OrdersPage() {
     isLoading,
     isError,
   } = useQuery({ queryKey: ['orders'], queryFn: getOrders, refetchInterval: 30000 });
-  const { data: agents = [] } = useQuery({ queryKey: ['manager-agents'] });
+  const { data: agents: agentsResponse = [] } = useQuery({
+    queryKey: ['manager-agents'],
+    queryFn: getManagerAgents,
+  });
   const [selected, setSelected] = useState<Order | null>(null);
 
   useEffect(() => {
@@ -76,7 +79,7 @@ export function OrdersPage() {
     };
   }, [qc]);
 
-  const agentNameById = useMemo(() => new Map(agents.map((a) => [a.id, a.name])), [agents]);
+  const agentNameById = useMemo(() => new Map(agentsResponse.map((a: AgentSummary) => [a.id, a.name])), [agentsResponse]);
   const total = orders.reduce((s, o) => s + (o.totalAmount || 0), 0);
   const agentName = (id: string) => agentNameById.get(id) || `Agent ${id.slice(-6)}`;
   const shopName = (o: Order) =>
