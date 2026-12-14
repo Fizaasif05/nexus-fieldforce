@@ -1,9 +1,9 @@
-﻿import { useMemo, useState, useEffect, useContext } from 'react';
+﻿import { useMemo, useState, useEffect } from 'react';
+import { useAuth } from '../lib/auth';
 import { AuthContext } from '../lib/auth';
 import { useQuery } from '@tanstack/react-query';
 import { Activity, Bell, Database, Server, ShieldCheck, UserCircle2, Wifi } from 'lucide-react';
 import { PageHeader } from '../components/ui';
-import { useAuth } from '../lib/auth';
 import { getHealth } from '../lib/api/endpoints';
 import { getAccessToken } from '../lib/api/http';
 
@@ -40,7 +40,7 @@ function Toggle({
 }
 
 export function SettingsPage() {
-  const { user } = useContext(AuthContext);
+  const { user } = useAuth();
   const role = user?.role ?? 'manager';
   if (role === 'distributor') {
     return (

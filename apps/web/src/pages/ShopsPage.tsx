@@ -1,4 +1,5 @@
-import { useMemo, useState, useContext } from 'react';
+import { useMemo, useState } from 'react';
+import { useAuth } from '../lib/auth';
 import { AuthContext } from '../lib/auth';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { motion } from 'framer-motion';
@@ -26,7 +27,7 @@ const emptyForm: ShopForm = {
 };
 
 export function ShopsPage() {
-  const { user } = useContext(AuthContext);
+  const { user } = useAuth();
   const role = user?.role ?? 'manager';
   if (role === 'distributor') {
     return (

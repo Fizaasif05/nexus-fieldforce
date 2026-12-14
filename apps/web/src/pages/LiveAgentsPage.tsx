@@ -17,7 +17,7 @@ function fmtTime(iso: string) {
 }
 
 export function LiveAgentsPage() {
-  const { user } = useContext(AuthContext);
+  const { user } = useAuth();
   const role = user?.role ?? 'manager';
   if (role === 'distributor') {
     return (

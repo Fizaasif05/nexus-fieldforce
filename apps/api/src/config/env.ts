@@ -30,6 +30,9 @@ const envSchema = z.object({
   SEED_MANAGER_EMAIL: z.preprocess(emptyToUndefined, z.string().email().optional()),
   SEED_MANAGER_PASSWORD: z.preprocess(emptyToUndefined, z.string().min(8).optional()),
   SEED_MANAGER_NAME: z.preprocess(emptyToUndefined, z.string().min(1).optional()),
+  SEED_DISTRIBUTOR_EMAIL: z.preprocess(emptyToUndefined, z.string().email().optional()),
+  SEED_DISTRIBUTOR_PASSWORD: z.preprocess(emptyToUndefined, z.string().min(8).optional()),
+  SEED_DISTRIBUTOR_NAME: z.preprocess(emptyToUndefined, z.string().min(1).optional()),
 });
 
 const parsed = envSchema.safeParse(process.env);
