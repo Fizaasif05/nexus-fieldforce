@@ -1,5 +1,6 @@
 ﻿import { useMemo, useState, useEffect } from 'react';
 import { useAuth } from '../lib/auth';
+import { Role } from '../lib/api/endpoints';
 import { AuthContext } from '../lib/auth';
 import { useQuery } from '@tanstack/react-query';
 import { Activity, Bell, Database, Server, ShieldCheck, UserCircle2, Wifi } from 'lucide-react';
@@ -41,7 +42,7 @@ function Toggle({
 
 export function SettingsPage() {
   const { user } = useAuth();
-  const role = user?.role ?? 'manager';
+  const role: Role = user?.role ?? 'manager';
   if (role === 'distributor') {
     return (
       <div className="min-h-screen bg-surface flex items-center justify-center p-6">

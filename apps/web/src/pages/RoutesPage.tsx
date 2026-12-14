@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { useAuth } from '../lib/auth';
+import { Role } from '../lib/api/endpoints';
 import { AuthContext } from '../lib/auth';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { motion } from 'framer-motion';
@@ -40,7 +41,7 @@ function agentLabel(r: RoutePlan) {
 
 export function RoutesPage() {
   const { user } = useAuth();
-  const role = user?.role ?? 'manager';
+  const role: Role = user?.role ?? 'manager';
   if (role === 'distributor') {
     return (
       <div className="min-h-screen bg-surface flex items-center justify-center p-6">
