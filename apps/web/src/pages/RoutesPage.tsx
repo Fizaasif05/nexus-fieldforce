@@ -57,6 +57,7 @@ export function RoutesPage() {
       </div>
     );
   }
+  const qc = useQueryClient();
   const [date, setDate] = useState(todayIso());
   const [open, setOpen] = useState(false);
   const [formError, setFormError] = useState<string | null>(null);

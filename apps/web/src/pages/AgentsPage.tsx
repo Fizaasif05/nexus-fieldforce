@@ -106,6 +106,7 @@ export function AgentsPage() {
       </div>
     );
   }
+  const qc = useQueryClient();
   const {
     data: agents = [],
     isLoading,
