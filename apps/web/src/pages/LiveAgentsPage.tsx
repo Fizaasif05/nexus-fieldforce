@@ -1,4 +1,5 @@
-﻿import { useEffect, useMemo } from 'react';
+﻿import { useEffect, useMemo, useContext } from 'react';
+import { AuthContext } from '../lib/auth';
 import { useQueryClient, useQuery } from '@tanstack/react-query';
 import { motion } from 'framer-motion';
 import { MapPin, Radio, RefreshCw, Wifi } from 'lucide-react';
@@ -16,6 +17,25 @@ function fmtTime(iso: string) {
 }
 
 export function LiveAgentsPage() {
+  const { user } = useContext(AuthContext);
+  const role = user?.role ?? 'manager';
+  if (role === 'distributor') {
+    return (
+      <div className="min-h-screen bg-surface flex items-center justify-center p-6">
+        <div className="text-center">
+          <p className="text-4xl font-bold text-danger">403</p>
+          <h2 className="mt-4 text-2xl font-semibold text-text">Not authorized</h2>
+          <p className="mt-2 text-muted">Distributor role does not have access to this page.</p>
+          <button
+            onClick={() => (window.location.href = '/distributor')}
+            className="mt-4 inline-flex items-center gap-2 px-4 py-2 rounded-button bg-primary text-white text-sm font-medium hover:bg-primary/90 transition-colors"
+          >
+            Go to Distributor Console
+          </button>
+        </div>
+      </div>
+    );
+  }
   const qc = useQueryClient();
   const {
     data: agents = [],

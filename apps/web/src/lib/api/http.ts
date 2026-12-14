@@ -1,12 +1,12 @@
-import axios, { type AxiosError, type InternalAxiosRequestConfig } from "axios";
+import axios, { type AxiosError, type InternalAxiosRequestConfig } from 'axios';
 
-const baseURL = import.meta.env.VITE_API_URL || "http://localhost:4000";
+const baseURL = import.meta.env.VITE_API_URL || 'http://localhost:4000';
 
 export const http = axios.create({
   baseURL,
   withCredentials: true,
-  headers: { "Content-Type": "application/json" },
-  timeout: 15000,
+  headers: { 'Content-Type': 'application/json' },
+  timeout: 60000,
 });
 
 let accessToken: string | null = null;
@@ -23,7 +23,7 @@ export function setAccessToken(token: string | null) {
 async function refreshAccessToken(): Promise<string | null> {
   if (!refreshPromise) {
     refreshPromise = http
-      .post<{ success: true; data: { accessToken: string } }>("/auth/refresh")
+      .post<{ success: true; data: { accessToken: string } }>('/auth/refresh')
       .then((res) => {
         const token = res.data.data.accessToken;
         setAccessToken(token);
@@ -52,9 +52,16 @@ http.interceptors.response.use(
   (res) => res,
   async (error: AxiosError) => {
     const status = error.response?.status;
-    const original = error.config as (InternalAxiosRequestConfig & { _retry?: boolean }) | undefined;
-    const url = original?.url ?? "";
-    if (status === 401 && original && !original._retry && !url.includes("/auth/login") && !url.includes("/auth/refresh")) {
+    const original = error.config as
+      (InternalAxiosRequestConfig & { _retry?: boolean }) | undefined;
+    const url = original?.url ?? '';
+    if (
+      status === 401 &&
+      original &&
+      !original._retry &&
+      !url.includes('/auth/login') &&
+      !url.includes('/auth/refresh')
+    ) {
       original._retry = true;
       const newToken = await refreshAccessToken();
       if (newToken) {
@@ -77,10 +84,17 @@ export async function apiPost<T, B = unknown>(url: string, body?: B): Promise<T>
   return res.data.data;
 }
 
-export async function apiRequest<T>(url: string, config: { method?: "GET" | "POST" | "PUT" | "PATCH" | "DELETE"; body?: unknown; params?: Record<string, unknown> } = {}): Promise<T> {
+export async function apiRequest<T>(
+  url: string,
+  config: {
+    method?: 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE';
+    body?: unknown;
+    params?: Record<string, unknown>;
+  } = {},
+): Promise<T> {
   const res = await http.request<{ success: true; data: T }>({
     url,
-    method: config.method ?? "GET",
+    method: config.method ?? 'GET',
     data: config.body,
     params: config.params,
   });
@@ -89,5 +103,5 @@ export async function apiRequest<T>(url: string, config: { method?: "GET" | "POS
 
 export function getApiErrorMessage(err: unknown): string {
   const e = err as { response?: { data?: { message?: string } }; message?: string };
-  return e?.response?.data?.message || e?.message || "Something went wrong";
+  return e?.response?.data?.message || e?.message || 'Something went wrong';
 }

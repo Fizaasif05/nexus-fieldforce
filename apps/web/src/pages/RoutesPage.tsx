@@ -1,4 +1,5 @@
-import { useState } from 'react';
+import { useState, useContext } from 'react';
+import { AuthContext } from '../lib/auth';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { motion } from 'framer-motion';
 import { CalendarDays, Check, MapPin, Plus, Route as RouteIcon, Trash2, X } from 'lucide-react';
@@ -37,7 +38,25 @@ function agentLabel(r: RoutePlan) {
 }
 
 export function RoutesPage() {
-  const qc = useQueryClient();
+  const { user } = useContext(AuthContext);
+  const role = user?.role ?? 'manager';
+  if (role === 'distributor') {
+    return (
+      <div className="min-h-screen bg-surface flex items-center justify-center p-6">
+        <div className="text-center">
+          <p className="text-4xl font-bold text-danger">403</p>
+          <h2 className="mt-4 text-2xl font-semibold text-text">Not authorized</h2>
+          <p className="mt-2 text-muted">Distributor role does not have access to this page.</p>
+          <button
+            onClick={() => (window.location.href = '/distributor')}
+            className="mt-4 inline-flex items-center gap-2 px-4 py-2 rounded-button bg-primary text-white text-sm font-medium hover:bg-primary/90 transition-colors"
+          >
+            Go to Distributor Console
+          </button>
+        </div>
+      </div>
+    );
+  }
   const [date, setDate] = useState(todayIso());
   const [open, setOpen] = useState(false);
   const [formError, setFormError] = useState<string | null>(null);
@@ -122,28 +141,30 @@ export function RoutesPage() {
         title="Routes"
         subtitle="Planned routes for the selected day."
         action={
-          <div className="flex items-center gap-2 flex-wrap">
-            <label className="inline-flex items-center gap-2 px-3 py-2 rounded-button border border-white/10 bg-surface/60 text-sm text-muted">
-              <CalendarDays size={15} />
-              <input
-                type="date"
-                value={date}
-                onChange={(e) => setDate(e.target.value)}
-                className="bg-transparent text-text outline-none text-sm"
-              />
-            </label>
-            <button
-              onClick={() => {
-                setFormError(null);
-                setRouteDate(date || todayIso());
-                setOpen(true);
-              }}
-              className="inline-flex items-center gap-2 px-4 py-2 rounded-button bg-primary text-white text-sm font-medium hover:bg-primary/90 shadow-glow transition-colors"
-            >
-              <Plus size={16} />
-              Create Route
-            </button>
-          </div>
+          role !== 'distributor' ? (
+            <div className="flex items-center gap-2 flex-wrap">
+              <label className="inline-flex items-center gap-2 px-3 py-2 rounded-button border border-white/10 bg-surface/60 text-sm text-muted">
+                <CalendarDays size={15} />
+                <input
+                  type="date"
+                  value={date}
+                  onChange={(e) => setDate(e.target.value)}
+                  className="bg-transparent text-text outline-none text-sm"
+                />
+              </label>
+              <button
+                onClick={() => {
+                  setFormError(null);
+                  setRouteDate(date || todayIso());
+                  setOpen(true);
+                }}
+                className="inline-flex items-center gap-2 px-4 py-2 rounded-button bg-primary text-white text-sm font-medium hover:bg-primary/90 shadow-glow transition-colors"
+              >
+                <Plus size={16} />
+                Create Route
+              </button>
+            </div>
+          ) : null
         }
       />
       {toast && (
@@ -196,16 +217,18 @@ export function RoutesPage() {
                 </div>
                 <div className="flex items-center gap-2">
                   <StatusBadge value={r.status} />
-                  <button
-                    onClick={() => {
-                      if (window.confirm('Delete this route? This cannot be undone.'))
-                        deleteRouteMutation.mutate(r._id);
-                    }}
-                    className="p-2 rounded-lg text-danger hover:bg-danger/10 border border-transparent hover:border-danger/20"
-                    title="Delete route"
-                  >
-                    <Trash2 size={15} />
-                  </button>
+                  {role !== 'distributor' ? (
+                    <button
+                      onClick={() => {
+                        if (window.confirm('Delete this route? This cannot be undone.'))
+                          deleteRouteMutation.mutate(r._id);
+                      }}
+                      className="p-2 rounded-lg text-danger hover:bg-danger/10 border border-transparent hover:border-danger/20"
+                      title="Delete route"
+                    >
+                      <Trash2 size={15} />
+                    </button>
+                  ) : null}
                 </div>
               </div>
               <div className="p-5">

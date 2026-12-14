@@ -1,4 +1,5 @@
-﻿import { useMemo, useState, useEffect } from 'react';
+﻿import { useMemo, useState, useEffect, useContext } from 'react';
+import { AuthContext } from '../lib/auth';
 import { useQuery } from '@tanstack/react-query';
 import { Activity, Bell, Database, Server, ShieldCheck, UserCircle2, Wifi } from 'lucide-react';
 import { PageHeader } from '../components/ui';
@@ -39,7 +40,25 @@ function Toggle({
 }
 
 export function SettingsPage() {
-  const { user } = useAuth();
+  const { user } = useContext(AuthContext);
+  const role = user?.role ?? 'manager';
+  if (role === 'distributor') {
+    return (
+      <div className="min-h-screen bg-surface flex items-center justify-center p-6">
+        <div className="text-center">
+          <p className="text-4xl font-bold text-danger">403</p>
+          <h2 className="mt-4 text-2xl font-semibold text-text">Not authorized</h2>
+          <p className="mt-2 text-muted">Distributor role does not have access to this page.</p>
+          <button
+            onClick={() => (window.location.href = '/distributor')}
+            className="mt-4 inline-flex items-center gap-2 px-4 py-2 rounded-button bg-primary text-white text-sm font-medium hover:bg-primary/90 transition-colors"
+          >
+            Go to Distributor Console
+          </button>
+        </div>
+      </div>
+    );
+  }
   const [emailAlerts, setEmailAlerts] = useState(true);
   const [smsAlerts, setSmsAlerts] = useState(false);
   const [socketStatus, setSocketStatus] = useState<'connected' | 'disconnected'>('disconnected');
