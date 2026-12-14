@@ -2,39 +2,100 @@
 @tailwind components;
 @tailwind utilities;
 
-:root, [data-theme="light"] {
-  --bg: #f8fafc; --card: #ffffff; --text: #0f172a; --muted: #64748b; --primary: #4f46e5; --border: #e2e8f0;
+/* Cosmic Nebula design tokens -- always available */
+:root {
+  --bg: #08090d;
+  --surface: #111318;
+  --card: #171a21;
+  --border: #262a35;
+  --primary: #7c5cff;
+  --primary-hover: #8b6fff;
+  --accent: #22d3ee;
+  --accent2: #f472b6;
+  --text: #f1f5f9;
+  --muted: #8b93a5;
+  --success: #10b981;
+  --warning: #f59e0b;
+  --danger: #f43f5e;
 }
-[data-theme="dark"] {
-  --bg: #0b1020; --card: #111827; --text: #e5e7eb; --muted: #94a3b8; --primary: #818cf8; --border: #1f2937;
+
+[data-theme='dark'] {
+  --bg: #08090d;
+  --surface: #111318;
+  --card: #171a21;
+  --border: #262a35;
+  --primary: #7c5cff;
+  --primary-hover: #8b6fff;
+  --accent: #22d3ee;
+  --text: #f1f5f9;
+  --muted: #8b93a5;
 }
 
 :root {
   --nf-bg: var(--bg);
-  --nf-surface: var(--card);
-  --nf-surface-elevated: color-mix(in srgb, var(--card) 86%, var(--text));
-  --nf-accent: var(--primary);
-  --nf-accent-soft: color-mix(in srgb, var(--primary) 18%, transparent);
-  --nf-warn: #F59E0B;
-  --nf-danger: #EF4444;
+  --nf-surface: var(--surface);
+  --nf-card: var(--card);
+  --nf-border: var(--border);
+  --nf-primary: var(--primary);
+  --nf-primary-hover: var(--primary-hover);
+  --nf-accent: var(--accent);
+  --nf-accent2: var(--accent2);
+  --nf-success: #10b981;
+  --nf-warning: #f59e0b;
+  --nf-danger: #f43f5e;
   --nf-text: var(--text);
   --nf-muted: var(--muted);
-  --nf-border: color-mix(in srgb, var(--border) 80%, transparent);
-  --nf-glass: color-mix(in srgb, var(--card) 72%, transparent);
   --nf-radius-card: 16px;
   --nf-radius-button: 10px;
-  --nf-shadow-card: 0 8px 24px rgba(0, 0, 0, 0.25);
+  --nf-radius-pill: 999px;
+
+  --nf-shadow-card: 0 8px 24px rgba(0, 0, 0, 0.35);
+  --nf-shadow-glow-primary: 0 0 0 1px rgba(124, 92, 255, 0.25), 0 8px 24px rgba(124, 92, 255, 0.12);
+  --nf-shadow-glow-accent: 0 0 0 1px rgba(34, 211, 238, 0.25), 0 8px 24px rgba(34, 211, 238, 0.12);
+
+  --nf-font-heading: 'Plus Jakarta Sans', Inter, system-ui, -apple-system, sans-serif;
+  --nf-font-body: Inter, system-ui, -apple-system, sans-serif;
+  --nf-font-mono: ui-monospace, SFMono-Regular, Menlo, monospace;
 }
 
-* { box-sizing: border-box; }
-html, body, #root { height: 100%; }
+:root {
+  --gradient-primary: linear-gradient(135deg, #7c5cff 0%, #22d3ee 100%);
+  --gradient-accent: linear-gradient(135deg, #f472b6 0%, #7c5cff 100%);
+}
+
+* {
+  box-sizing: border-box;
+}
+html,
+body,
+#root {
+  height: 100%;
+}
 body {
   margin: 0;
-  font-family: Inter, system-ui, -apple-system, sans-serif;
+  font-family:
+    Inter,
+    system-ui,
+    -apple-system,
+    sans-serif;
   background: var(--nf-bg);
   color: var(--nf-text);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+}
+
+/* Subtle cosmic radial glow behind the page */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  border-radius: 0;
+  background:
+    radial-gradient(ellipse 80% 50% at top left, #7c5cff 0%, transparent 50%),
+    radial-gradient(ellipse 80% 50% at bottom right, #22d3ee 0%, transparent 50%);
+  pointer-events: none;
+  z-index: -1;
+  opacity: 0.03;
 }
 
 .glass {
@@ -45,12 +106,15 @@ body {
 }
 
 /* Form controls: always readable (white bg + dark text) */
-input, select, textarea {
+input,
+select,
+textarea {
   background-color: #ffffff !important;
   color: #0f172a !important; /* Dark slate text */
   border: 1px solid #cbd5e1 !important;
 }
-input::placeholder, textarea::placeholder {
+input::placeholder,
+textarea::placeholder {
   color: #64748b !important; /* Gray placeholder */
 }
 select option {

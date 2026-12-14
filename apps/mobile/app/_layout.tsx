@@ -4,6 +4,7 @@ import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
 import { AuthProvider, useAuth } from '../src/lib/auth';
 import * as SplashScreen from 'expo-splash-screen';
+import { tokens } from '@nexus/ui-tokens';
 
 void SplashScreen.preventAutoHideAsync().catch(() => {});
 
@@ -11,12 +12,13 @@ const NexusDarkTheme = {
   ...DarkTheme,
   colors: {
     ...DarkTheme.colors,
-    primary: '#22C55E',
-    background: '#0B1220',
-    card: '#0F172A',
-    text: '#E2E8F0',
-    border: 'rgba(148, 163, 184, 0.18)',
-    notification: '#22C55E',
+    primary: tokens.colors.primary,
+    primaryHover: tokens.colors.primaryHover,
+    background: tokens.colors.bg,
+    card: tokens.colors.card,
+    text: tokens.colors.text,
+    border: tokens.colors.border,
+    notification: tokens.colors.accent,
   },
 };
 

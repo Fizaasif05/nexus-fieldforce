@@ -1,6 +1,7 @@
-﻿import React, { useEffect, useRef } from "react";
-import { Animated, View, Text, StyleSheet } from "react-native";
-import Svg, { Circle } from "react-native-svg";
+﻿import React, { useEffect, useRef } from 'react';
+import { Animated, View, Text, StyleSheet } from 'react-native';
+import Svg, { Circle } from 'react-native-svg';
+import { tokens } from '@nexus/ui-tokens';
 
 type CircleProps = React.ComponentProps<typeof Circle>;
 
@@ -9,10 +10,20 @@ const CircleWithoutCollapsable = React.forwardRef<React.ElementRef<typeof Circle
     const clean = { ...(props as CircleProps & { collapsable?: boolean }) };
     delete clean.collapsable;
     return <Circle {...clean} ref={ref} />;
-  }
+  },
 );
 
-export function ProgressRing({ done, total, size = 140, stroke = 12 }: { done: number; total: number; size?: number; stroke?: number }) {
+export function ProgressRing({
+  done,
+  total,
+  size = 140,
+  stroke = 12,
+}: {
+  done: number;
+  total: number;
+  size?: number;
+  stroke?: number;
+}) {
   const pct = total > 0 ? Math.min(1, Math.max(0, done / total)) : 0;
   const radius = (size - stroke) / 2;
   const circumference = 2 * Math.PI * radius;
@@ -25,14 +36,21 @@ export function ProgressRing({ done, total, size = 140, stroke = 12 }: { done: n
   const dash = anim.interpolate({ inputRange: [0, 1], outputRange: [circumference, 0] });
 
   return (
-    <View style={{ width: size, height: size, alignItems: "center", justifyContent: "center" }}>
-      <Svg width={size} height={size} style={{ position: "absolute" }}>
-        <Circle cx={size / 2} cy={size / 2} r={radius} stroke="rgba(148,163,184,0.15)" strokeWidth={stroke} fill="none" />
+    <View style={{ width: size, height: size, alignItems: 'center', justifyContent: 'center' }}>
+      <Svg width={size} height={size} style={{ position: 'absolute' }}>
+        <Circle
+          cx={size / 2}
+          cy={size / 2}
+          r={radius}
+          stroke="rgba(148,163,184,0.15)"
+          strokeWidth={stroke}
+          fill="none"
+        />
         <AnimatedCircle
           cx={size / 2}
           cy={size / 2}
           r={radius}
-          stroke="#22C55E"
+          stroke={tokens.colors.primary}
           strokeWidth={stroke}
           fill="none"
           strokeDasharray={`${circumference} ${circumference}`}
@@ -43,7 +61,9 @@ export function ProgressRing({ done, total, size = 140, stroke = 12 }: { done: n
           originY={size / 2}
         />
       </Svg>
-      <Text style={styles.value}>{done}/{total}</Text>
+      <Text style={styles.value}>
+        {done}/{total}
+      </Text>
       <Text style={styles.label}>stops</Text>
     </View>
   );
@@ -52,6 +72,12 @@ export function ProgressRing({ done, total, size = 140, stroke = 12 }: { done: n
 const AnimatedCircle = Animated.createAnimatedComponent(CircleWithoutCollapsable);
 
 const styles = StyleSheet.create({
-  value: { color: "#E2E8F0", fontSize: 24, fontWeight: "800" },
-  label: { color: "#94A3B8", fontSize: 11, marginTop: 2, textTransform: "uppercase", letterSpacing: 0.8 },
+  value: { color: tokens.colors.text, fontSize: 24, fontWeight: '800' },
+  label: {
+    color: tokens.colors.muted,
+    fontSize: 11,
+    marginTop: 2,
+    textTransform: 'uppercase',
+    letterSpacing: 0.8,
+  },
 });

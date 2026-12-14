@@ -1,20 +1,20 @@
-import { useState, type FormEvent } from "react";
-import { Navigate, useLocation, useNavigate } from "react-router-dom";
-import { MapPin, ShieldCheck } from "lucide-react";
-import { useAuth } from "../lib/auth";
+import { useState, type FormEvent } from 'react';
+import { Navigate, useLocation, useNavigate } from 'react-router-dom';
+import { MapPin, ShieldCheck } from 'lucide-react';
+import { useAuth } from '../lib/auth';
 
 export function LoginPage() {
   const { status, login } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
-  const from = (location.state as { from?: string } | null)?.from || "/dashboard";
+  const from = (location.state as { from?: string } | null)?.from || '/dashboard';
 
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
-  if (status === "authenticated") return <Navigate to={from} replace />;
+  if (status === 'authenticated') return <Navigate to={from} replace />;
 
   async function onSubmit(e: FormEvent) {
     e.preventDefault();
@@ -24,7 +24,7 @@ export function LoginPage() {
       await login(email.trim(), password);
       navigate(from, { replace: true });
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Login failed");
+      setError(err instanceof Error ? err.message : 'Login failed');
     } finally {
       setBusy(false);
     }
@@ -33,13 +33,13 @@ export function LoginPage() {
   return (
     <div className="min-h-full bg-bg text-text flex items-center justify-center p-6 relative overflow-hidden">
       <div className="pointer-events-none absolute inset-0">
-        <div className="absolute -top-24 -left-24 h-72 w-72 rounded-full bg-accent/10 blur-3xl" />
-        <div className="absolute bottom-0 right-0 h-96 w-96 rounded-full bg-emerald-500/5 blur-3xl" />
+        <div className="absolute -top-24 -left-24 h-72 w-72 rounded-full bg-primary/10 blur-3xl" />
+        <div className="absolute bottom-0 right-0 h-96 w-96 rounded-full bg-accent2/10 blur-3xl" />
       </div>
       <div className="relative z-10 w-full max-w-md">
         <div className="flex items-center gap-3 mb-8">
-          <div className="h-10 w-10 rounded-xl bg-accent/15 border border-accent/30 flex items-center justify-center shadow-glow">
-            <MapPin size={20} className="text-accent" />
+          <div className="h-10 w-10 rounded-xl bg-primary/15 border border-primary/30 flex items-center justify-center shadow-glow">
+            <MapPin size={20} className="text-primary" />
           </div>
           <div>
             <p className="font-heading font-bold text-xl leading-tight">Nexus FieldForce</p>
@@ -60,7 +60,7 @@ export function LoginPage() {
                 autoComplete="email"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                className="w-full rounded-button bg-bg/60 border border-white/10 px-3 py-2.5 text-sm text-text outline-none focus:border-accent/50 focus:ring-1 focus:ring-accent/30"
+                className="w-full rounded-button bg-bg/60 border border-primary/30 px-3 py-2.5 text-sm text-text outline-none focus:ring-1 focus:ring-primary/30"
                 placeholder="manager@example.local"
               />
             </label>
@@ -72,7 +72,7 @@ export function LoginPage() {
                 autoComplete="current-password"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
-                className="w-full rounded-button bg-bg/60 border border-white/10 px-3 py-2.5 text-sm text-text outline-none focus:border-accent/50 focus:ring-1 focus:ring-accent/30"
+                className="w-full rounded-button bg-bg/60 border border-primary/30 px-3 py-2.5 text-sm text-text outline-none focus:ring-1 focus:ring-primary/30"
                 placeholder="••••••••"
               />
             </label>
@@ -86,15 +86,18 @@ export function LoginPage() {
             <button
               type="submit"
               disabled={busy}
-              className="w-full rounded-button bg-accent text-slate-950 font-semibold py-2.5 text-sm hover:bg-emerald-400 disabled:opacity-60 transition-colors"
+              className="w-full rounded-button bg-gradient-primary text-white font-semibold py-2.5 text-sm hover:bg-primary/90 transition-colors"
             >
-              {busy ? "Signing in..." : "Sign in"}
+              {busy ? 'Signing in...' : 'Sign in'}
             </button>
           </form>
 
           <div className="mt-5 flex items-start gap-2 text-[11px] text-muted">
-            <ShieldCheck size={14} className="mt-0.5 text-accent shrink-0" />
-            <p>Access is role-protected. Sessions use a secure refresh cookie and in-memory access token.</p>
+            <ShieldCheck size={14} className="mt-0.5 text-primary shrink-0" />
+            <p>
+              Access is role-protected. Sessions use a secure refresh cookie and in-memory access
+              token.
+            </p>
           </div>
         </div>
       </div>
