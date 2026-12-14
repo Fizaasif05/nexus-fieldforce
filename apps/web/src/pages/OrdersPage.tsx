@@ -60,7 +60,7 @@ export function OrdersPage() {
     isLoading,
     isError,
   } = useQuery({ queryKey: ['orders'], queryFn: getOrders, refetchInterval: 30000 });
-  const { data: agents: agentsResponse = [] } = useQuery({
+  const { data: agentsResponse = [] } = useQuery({
     queryKey: ['manager-agents'],
     queryFn: getManagerAgents,
   });
@@ -79,7 +79,10 @@ export function OrdersPage() {
     };
   }, [qc]);
 
-  const agentNameById = useMemo(() => new Map(agentsResponse.map((a: AgentSummary) => [a.id, a.name])), [agentsResponse]);
+  const agentNameById = useMemo(
+    () => new Map(agentsResponse.map((a: AgentSummary) => [a.id, a.name])),
+    [agentsResponse],
+  );
   const total = orders.reduce((s, o) => s + (o.totalAmount || 0), 0);
   const agentName = (id: string) => agentNameById.get(id) || `Agent ${id.slice(-6)}`;
   const shopName = (o: Order) =>
