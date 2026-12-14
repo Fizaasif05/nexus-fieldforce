@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { NavLink } from 'react-router-dom';
 import { useAuth } from '../../lib/auth';
 import { cn } from '../../lib/utils';
+import { branding } from '../../lib/branding';
 
 const mobileItems = [
   { to: '/dashboard', label: 'Dashboard' },
@@ -29,7 +30,7 @@ export function Topbar() {
           >
             <Menu size={20} />
           </button>
-          <div className="md:hidden font-heading font-semibold text-sm">Nexus FieldForce</div>
+          <div className="md:hidden font-heading font-semibold text-sm">{branding.companyName}</div>
           <div className="hidden md:block text-sm text-muted">Field operations overview</div>
         </div>
         <div className="flex items-center gap-3">

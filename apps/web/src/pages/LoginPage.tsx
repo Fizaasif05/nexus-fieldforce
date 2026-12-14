@@ -2,6 +2,7 @@ import { useState, type FormEvent } from 'react';
 import { Navigate, useLocation, useNavigate } from 'react-router-dom';
 import { MapPin, ShieldCheck } from 'lucide-react';
 import { useAuth } from '../lib/auth';
+import { branding } from '../lib/branding';
 
 export function LoginPage() {
   const { status, login } = useAuth();
@@ -33,8 +34,14 @@ export function LoginPage() {
   return (
     <div className="min-h-full bg-bg text-text flex items-center justify-center p-6 relative overflow-hidden">
       <div className="pointer-events-none absolute inset-0">
-        <div className="absolute -top-24 -left-24 h-72 w-72 rounded-full bg-primary/10 blur-3xl" />
-        <div className="absolute bottom-0 right-0 h-96 w-96 rounded-full bg-accent2/10 blur-3xl" />
+        <div
+          className="absolute -top-24 -left-24 h-72 w-72 rounded-full bg-primary/10 blur-3xl"
+          style={{ backgroundImage: branding.logoUrl ? `url('${branding.logoUrl}')` : 'none' }}
+        />
+        <div
+          className="absolute bottom-0 right-0 h-96 w-96 rounded-full bg-accent2/10 blur-3xl"
+          style={{ backgroundImage: branding.lightLogo ? `url('${branding.lightLogo}')` : 'none' }}
+        />
       </div>
       <div className="relative z-10 w-full max-w-md">
         <div className="flex items-center gap-3 mb-8">
@@ -42,8 +49,8 @@ export function LoginPage() {
             <MapPin size={20} className="text-primary" />
           </div>
           <div>
-            <p className="font-heading font-bold text-xl leading-tight">Nexus FieldForce</p>
-            <p className="text-xs text-muted">Manager Console</p>
+            <p className="font-heading font-bold text-xl leading-tight">{branding.companyName}</p>
+            <p className="text-xs text-muted">{branding.companyName} Console</p>
           </div>
         </div>
 

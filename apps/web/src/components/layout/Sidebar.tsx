@@ -15,6 +15,7 @@ import {
 import { cn } from '../../lib/utils';
 import { useTheme } from '../../lib/theme';
 import { useAuth } from '../../lib/auth';
+import { branding } from '../../lib/branding';
 import { SessionUser } from '../../lib/api/endpoints';
 
 const items = [
@@ -56,7 +57,7 @@ export function Sidebar() {
           <MapPinned size={18} className="text-accent" />
         </div>
         <div>
-          <p className="font-heading font-bold text-sm leading-tight">Nexus FieldForce</p>
+          <p className="font-heading font-bold text-sm leading-tight">{branding.companyName}</p>
           <p className="text-[11px] text-muted">
             {isDistributor ? 'Distributor Console' : 'Manager Console'}
           </p>
