@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from 'react';
 import { Navigate, useLocation, useNavigate } from 'react-router-dom';
-import { MapPin, ShieldCheck } from 'lucide-react';
+import { Eye, EyeOff, MapPin, ShieldCheck } from 'lucide-react';
 import { useAuth } from '../lib/auth';
 import branding from '../lib/branding';
 
@@ -14,6 +14,7 @@ export function LoginPage() {
   const [password, setPassword] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
 
   if (status === 'authenticated') return <Navigate to={from} replace />;
 
@@ -74,7 +75,7 @@ export function LoginPage() {
             <label className="block">
               <span className="text-xs text-muted mb-1.5 block">Password</span>
               <input
-                type="password"
+                type={showPassword ? 'text' : 'password'}
                 required
                 autoComplete="current-password"
                 value={password}
@@ -82,6 +83,13 @@ export function LoginPage() {
                 className="w-full rounded-button bg-bg/60 border border-primary/30 px-3 py-2.5 text-sm text-text outline-none focus:ring-1 focus:ring-primary/30"
                 placeholder="••••••••"
               />
+              <button
+                type="button"
+                onClick={() => setShowPassword((v) => !v)}
+                className="absolute right-3 top-1/2 -translate-y-1/2 text-[11px] text-primary shrink-0"
+              >
+                {showPassword ? <EyeOff size={14} /> : <Eye size={14} />}
+              </button>
             </label>
 
             {error && (
