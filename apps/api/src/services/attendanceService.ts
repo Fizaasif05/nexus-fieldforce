@@ -3,6 +3,8 @@ import { Attendance, AuditLog } from '../models/index.js';
 import type { AuthUser } from '../middleware/auth.js';
 import type { AttendanceActionInput, AttendanceHistoryQuery } from '../schemas/attendance.js';
 
+const ASIA_OFFSET = 5 * 60 * 60 * 1000; // Pakistan Standard Time (UTC+5)
+
 function requireAgentScope(actor: AuthUser) {
   if (actor.role !== 'agent') throw new AppError('Forbidden', 403, 'FORBIDDEN');
   if (!actor.distributorId) throw new AppError('Forbidden', 403, 'FORBIDDEN');
@@ -16,7 +18,7 @@ function resolveTime(at?: string) {
 }
 
 function toDateKey(time: Date) {
-  return time.toISOString().slice(0, 10);
+  return new Date(time.getTime() + ASIA_OFFSET).toISOString().slice(0, 10);
 }
 
 export async function timeIn(input: AttendanceActionInput, actor: AuthUser) {
@@ -76,16 +78,20 @@ export async function timeOut(input: AttendanceActionInput, actor: AuthUser) {
 export async function listMyAttendance(input: AttendanceHistoryQuery, actor: AuthUser) {
   requireAgentScope(actor);
   const filter: Record<string, unknown> = { agentId: actor.id };
-  if (input.from)
+  if (input.from) {
+    const fromKey = toDateKey(new Date(input.from));
     filter.date = {
       ...(typeof filter.date === 'object' && filter.date !== null ? filter.date : {}),
-      $gte: input.from,
+      $gte: fromKey,
     };
-  if (input.to)
+  }
+  if (input.to) {
+    const toKey = toDateKey(new Date(input.to));
     filter.date = {
       ...(typeof filter.date === 'object' && filter.date !== null ? filter.date : {}),
-      $lte: input.to,
+      $lte: toKey,
     };
+  }
 
   const records = await Attendance.find(filter).sort({ date: -1 }).limit(input.limit).lean();
   const today = await Attendance.findOne({ agentId: actor.id, date: toDateKey(new Date()) }).lean();
