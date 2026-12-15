@@ -49,6 +49,8 @@ export function LoginPage() {
     setErrorMessage(null);
     setLoading(true);
 
+    let timeoutId: ReturnType<typeof setTimeout> | undefined;
+
     try {
       const controller = new AbortController();
       const response = await fetch(
@@ -64,8 +66,8 @@ export function LoginPage() {
         },
       );
 
-      // AbortController handles timeout naturally —
-      // the fetch will reject if the signal is aborted.
+      // Set a 30s timeout — abort the fetch if the backend doesn't respond
+      timeoutId = setTimeout(() => controller.abort(), 30000);
 
       if (!response.ok) {
         const data = await response.json().catch(() => ({}));
@@ -87,7 +89,8 @@ export function LoginPage() {
       }
 
       // Successful login - redirect or success handling
-      // For now, just reset loading
+      // Clear the timeout timer since we got a response
+      clearTimeout(timeoutId);
       setLoading(false);
       // TODO: redirect to dashboard or show success
     } catch (err) {
