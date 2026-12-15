@@ -64,8 +64,8 @@ export function LoginPage() {
         },
       );
 
-      // Cancel the timeout timer once we get a response
-      clearTimeout(timeoutId);
+      // AbortController handles timeout naturally —
+      // the fetch will reject if the signal is aborted.
 
       if (!response.ok) {
         const data = await response.json().catch(() => ({}));
