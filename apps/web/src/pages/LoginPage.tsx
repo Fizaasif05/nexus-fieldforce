@@ -56,11 +56,17 @@ export function LoginPage() {
         </div>
 
         <div className="glass rounded-card p-6 shadow-card">
-          <h1 className="font-heading text-2xl font-bold mb-1">Sign in</h1>
-          <p className="text-sm text-muted mb-6">Use your manager or distributor account.</p>
+          <button
+  type="submit"
+  className="rounded-button bg-gradient-primary text-white font-semibold py-3 px-6 text-lg hover:bg-primary/90 transition-colors cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed"
+  onClick={onSubmit}
+>
+  Sign in
+</button>
+          <p className="text-sm text-muted mb-6">Sign in with your account</p>
 
-          <form onSubmit={onSubmit} className="space-y-4">
-            <label className="block">
+          <form onSubmit={onSubmit} className="space-y-5">
+            <label className="block relative">
               <span className="text-xs text-muted mb-1.5 block">Email</span>
               <input
                 type="email"
@@ -68,11 +74,11 @@ export function LoginPage() {
                 autoComplete="email"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                className="w-full rounded-button bg-bg/60 border border-primary/30 px-3 py-2.5 text-sm text-text outline-none focus:ring-1 focus:ring-primary/30"
+                className="w-full rounded-button bg-bg/60 border border-primary/30 pr-10 py-2.5 text-sm text-text outline-none focus:ring-2 ring-primary focus-offset-2"
                 placeholder="manager@example.local"
               />
             </label>
-            <label className="block">
+            <label className="block relative">
               <span className="text-xs text-muted mb-1.5 block">Password</span>
               <input
                 type={showPassword ? 'text' : 'password'}
@@ -80,7 +86,7 @@ export function LoginPage() {
                 autoComplete="current-password"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
-                className="w-full rounded-button bg-bg/60 border border-primary/30 px-3 py-2.5 text-sm text-text outline-none focus:ring-1 focus:ring-primary/30"
+                className="w-full rounded-button bg-bg/60 border border-primary/30 pr-10 py-2.5 text-sm text-text outline-none focus:ring-2 ring-primary focus-offset-2"
                 placeholder="••••••••"
               />
               <button
