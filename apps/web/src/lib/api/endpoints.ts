@@ -1,7 +1,7 @@
-import { apiGet, apiPost, setAccessToken } from "./http";
-import { apiRequest } from "./http";
+import { apiGet, apiPost, setAccessToken } from './http';
+import { apiRequest } from './http';
 
-export type Role = "agent" | "manager" | "distributor";
+export type Role = 'agent' | 'manager' | 'distributor';
 export interface SessionUser {
   id: string;
   name: string;
@@ -12,17 +12,20 @@ export interface SessionUser {
   isActive: boolean;
 }
 
-export interface LoginPayload { email: string; password: string; }
+export interface LoginPayload {
+  email: string;
+  password: string;
+}
 
 export async function login(payload: LoginPayload): Promise<SessionUser> {
-  const data = await apiPost<{ user: SessionUser; accessToken: string }>("/auth/login", payload);
+  const data = await apiPost<{ user: SessionUser; accessToken: string }>('/auth/login', payload);
   setAccessToken(data.accessToken);
   return data.user;
 }
 
 export async function refreshSession(): Promise<SessionUser | null> {
   try {
-    const data = await apiPost<{ user: SessionUser; accessToken: string }>("/auth/refresh");
+    const data = await apiPost<{ user: SessionUser; accessToken: string }>('/auth/refresh');
     setAccessToken(data.accessToken);
     return data.user;
   } catch {
@@ -33,18 +36,18 @@ export async function refreshSession(): Promise<SessionUser | null> {
 
 export async function logout(): Promise<void> {
   try {
-    await apiPost<{ loggedOut: boolean }>("/auth/logout");
+    await apiPost<{ loggedOut: boolean }>('/auth/logout');
   } finally {
     setAccessToken(null);
   }
 }
 
 export async function fetchMe(): Promise<SessionUser> {
-  const data = await apiGet<{ user: SessionUser }>("/me");
+  const data = await apiGet<{ user: SessionUser }>('/me');
   return data.user;
 }
 
-export type GeoPoint = { type: "Point"; coordinates: [number, number] };
+export type GeoPoint = { type: 'Point'; coordinates: [number, number] };
 
 export interface LiveAgent {
   agentId: string;
@@ -56,7 +59,12 @@ export interface LiveAgent {
   lastVisitId: string;
 }
 
-export interface OrderItem { sku: string; name: string; qty: number; unitPrice: number; }
+export interface OrderItem {
+  sku: string;
+  name: string;
+  qty: number;
+  unitPrice: number;
+}
 export interface Order {
   _id: string;
   agentId: string;
@@ -64,7 +72,7 @@ export interface Order {
   distributorId: string;
   items: OrderItem[];
   totalAmount: number;
-  status: "placed" | "confirmed" | "cancelled";
+  status: 'placed' | 'confirmed' | 'cancelled';
   placedAt: string;
 }
 
@@ -88,7 +96,11 @@ export interface AgentSummary {
   isActive?: boolean;
 }
 
-export interface RouteStop { shopId: string | Shop; order: number; status: "pending" | "visited" | "skipped"; }
+export interface RouteStop {
+  shopId: string | Shop;
+  order: number;
+  status: 'pending' | 'visited' | 'skipped';
+}
 export interface RoutePlan {
   _id: string;
   agentId: string | { _id: string; name?: string; email?: string; phone?: string };
@@ -99,24 +111,26 @@ export interface RoutePlan {
 }
 
 export function getLiveAgents() {
-  return apiGet<{ agents: LiveAgent[] }>("/manager/live-agents").then((d) => d.agents);
+  return apiGet<{ agents: LiveAgent[] }>('/manager/live-agents').then((d) => d.agents);
 }
 export function getOrders() {
-  return apiGet<{ orders: Order[] }>("/orders").then((d) => d.orders);
+  return apiGet<{ orders: Order[] }>('/orders').then((d) => d.orders);
 }
 export function getRoutes(date?: string) {
-  return apiGet<{ routes: RoutePlan[] }>("/routes", date ? { date } : undefined).then((d) => d.routes);
+  return apiGet<{ routes: RoutePlan[] }>('/routes', date ? { date } : undefined).then(
+    (d) => d.routes,
+  );
 }
 
 export function deleteRoute(id: string) {
-  return apiRequest<{ deleted: boolean }>(`/routes/${id}`, { method: "DELETE" });
+  return apiRequest<{ deleted: boolean }>(`/routes/${id}`, { method: 'DELETE' });
 }
 export function getShops() {
-  return apiGet<{ shops: Shop[] }>("/shops").then((d) => d.shops);
+  return apiGet<{ shops: Shop[] }>('/shops').then((d) => d.shops);
 }
 
 export function getManagerAgents() {
-  return apiGet<{ agents: AgentSummary[] }>("/manager/agents").then((d) => d.agents);
+  return apiGet<{ agents: AgentSummary[] }>('/manager/agents').then((d) => d.agents);
 }
 
 export interface CreateRoutePayload {
@@ -126,7 +140,7 @@ export interface CreateRoutePayload {
 }
 
 export function createRoute(payload: CreateRoutePayload) {
-  return apiPost<{ route: RoutePlan }, CreateRoutePayload>("/routes", payload);
+  return apiPost<{ route: RoutePlan }, CreateRoutePayload>('/routes', payload);
 }
 
 export interface CreateAgentPayload {
@@ -134,27 +148,27 @@ export interface CreateAgentPayload {
   email: string;
   phone: string;
   password: string;
-  role: "agent";
+  role: 'agent';
 }
 
 export function createAgent(payload: CreateAgentPayload) {
-  return apiPost<{ user: SessionUser }, CreateAgentPayload>("/users", payload);
+  return apiPost<{ user: SessionUser }, CreateAgentPayload>('/users', payload);
 }
 
 export function deleteAgent(id: string) {
-  return apiRequest<{ deleted: boolean }>(`/users/${id}`, { method: "DELETE" });
+  return apiRequest<{ deleted: boolean }>(`/users/${id}`, { method: 'DELETE' });
 }
 
 export interface CreateShopPayload {
   name: string;
   address: string;
-  location: { type: "Point"; coordinates: [number, number] };
+  location: { type: 'Point'; coordinates: [number, number] };
   contactPerson?: string;
   phone?: string;
 }
 
 export function createShop(payload: CreateShopPayload) {
-  return apiPost<{ shop: Shop }, CreateShopPayload>("/shops", payload);
+  return apiPost<{ shop: Shop }, CreateShopPayload>('/shops', payload);
 }
 
 export interface VisitListItem {
@@ -166,7 +180,10 @@ export interface VisitListItem {
 }
 
 export function getVisits(params?: { agentId?: string; limit?: number }) {
-  return apiGet<{ visits: VisitListItem[] }>("/visits", params as Record<string, unknown> | undefined).then((d) => d.visits);
+  return apiGet<{ visits: VisitListItem[] }>(
+    '/visits',
+    params as Record<string, unknown> | undefined,
+  ).then((d) => d.visits);
 }
 
 export interface ManagerDashboard {
@@ -179,13 +196,68 @@ export interface ManagerDashboard {
   pendingVisits: number;
   reportsSubmitted: number;
   geofenceRejects: number;
-  recentActivity: { id: string; agentName: string; shopName: string; checkInAt: string; checkOutAt: string | null }[];
+  recentActivity: {
+    id: string;
+    agentName: string;
+    shopName: string;
+    checkInAt: string;
+    checkOutAt: string | null;
+  }[];
 }
 
 export function getManagerDashboard() {
-  return apiGet<{ dashboard: ManagerDashboard }>("/manager/dashboard").then((d) => d.dashboard);
+  return apiGet<{ dashboard: ManagerDashboard }>('/manager/dashboard').then((d) => d.dashboard);
+}
+
+export type AgentPeriod = 'week' | 'month' | 'year';
+export interface AgentSeriesPoint {
+  key: string;
+  label: string;
+  visits: number;
+  orders: number;
+  revenue: number;
+  hours: number;
+}
+export interface AgentDashboard {
+  period: AgentPeriod;
+  range: { start: string; end: string };
+  summary: {
+    visits: number;
+    plannedVisits: number;
+    completedVisits: number;
+    openVisits: number;
+    orders: number;
+    revenue: number;
+    reports: number;
+    attendanceDays: number;
+    hoursWorked: number;
+    leaveDays: number;
+    completionRate: number;
+  };
+  comparison: {
+    visits: number | null;
+    orders: number | null;
+    reports: number | null;
+  };
+  breakdown: {
+    visits: { completed: number; open: number };
+    orders: { placed: number; confirmed: number; cancelled: number };
+  };
+  series: AgentSeriesPoint[];
+  recentActivity: {
+    id: string;
+    shopName: string;
+    checkInAt: string;
+    checkOutAt: string | null;
+  }[];
+}
+
+export function getAgentDashboard(period: AgentPeriod) {
+  return apiGet<{ dashboard: AgentDashboard }>('/agent/dashboard', { period }).then(
+    (d) => d.dashboard,
+  );
 }
 
 export function getHealth() {
-  return apiGet<{ status: string; service: string; db?: string; time: string }>("/health");
+  return apiGet<{ status: string; service: string; db?: string; time: string }>('/health');
 }

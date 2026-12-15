@@ -21,6 +21,7 @@ import { ordersRouter } from './routes/orders.js';
 import { managerRouter } from './routes/manager.js';
 import { attendanceRouter } from './routes/attendance.js';
 import { leaveRouter } from './routes/leave.js';
+import { agentDashboardRouter } from './routes/agentDashboard.js';
 import { uploadsRouter } from './routes/uploads.js';
 import { errorHandler, notFoundHandler } from './middleware/error.js';
 
@@ -98,6 +99,7 @@ export function createApp() {
   app.use(managerRouter);
   app.use(attendanceRouter);
   app.use(leaveRouter);
+  app.use(agentDashboardRouter);
   app.use(uploadsRouter);
 
   // 8) 404 + error handler
