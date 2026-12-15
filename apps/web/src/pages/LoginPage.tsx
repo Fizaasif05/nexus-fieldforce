@@ -50,6 +50,7 @@ export function LoginPage() {
     setLoading(true);
 
     try {
+      const controller = new AbortController();
       const response = await fetch(
         'https://nexus-fieldforce-production.up.railway.app/api/auth/login',
         {
@@ -58,9 +59,13 @@ export function LoginPage() {
             'Content-Type': 'application/json',
           },
           body: JSON.stringify({ email, password }),
-          timeout: 30000,
+          signal: controller.signal,
+          credentials: 'include',
         },
       );
+
+      // Cancel the timeout timer once we get a response
+      clearTimeout(timeoutId);
 
       if (!response.ok) {
         const data = await response.json().catch(() => ({}));
@@ -86,6 +91,7 @@ export function LoginPage() {
       setLoading(false);
       // TODO: redirect to dashboard or show success
     } catch (err) {
+      clearTimeout(timeoutId);
       consoleErrorLogin(err);
 
       // Network / timeout / cold start detection
