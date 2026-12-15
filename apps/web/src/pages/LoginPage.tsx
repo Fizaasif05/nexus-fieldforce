@@ -33,7 +33,7 @@ export function LoginPage() {
   }
 
   return (
-    <div className="min-h-full bg-bg text-text flex items-center justify-center p-6 relative overflow-hidden">
+    <div className="min-h-screen bg-bg text-text flex items-center justify-center min-h-screen pt-16 pb-16">
       <div className="pointer-events-none absolute inset-0">
         <div
           className="absolute -top-24 -left-24 h-72 w-72 rounded-full bg-primary/10 blur-3xl"
@@ -44,18 +44,8 @@ export function LoginPage() {
           style={{ backgroundImage: branding.lightLogo ? `url('${branding.lightLogo}')` : 'none' }}
         />
       </div>
-      <div className="relative z-10 w-full max-w-md">
-        <div className="flex items-center gap-3 mb-8">
-          <div className="h-10 w-10 rounded-xl bg-primary/15 border border-primary/30 flex items-center justify-center shadow-glow">
-            <MapPin size={20} className="text-primary" />
-          </div>
-          <div>
-            <p className="font-heading font-bold text-xl leading-tight">{branding.companyName}</p>
-            <p className="text-xs text-muted">{branding.companyName} Console</p>
-          </div>
-        </div>
-
-        <div className="glass rounded-card p-6 shadow-card">
+      <div className="relative w-full max-w-sm mx-auto p-4">
+        <div className="rounded-2xl bg-white/2 backdrop-blur border border-white/10 p-8 shadow-lg">
           <button
   type="submit"
   className="rounded-button bg-gradient-primary text-white font-semibold py-3 px-6 text-lg hover:bg-primary/90 transition-colors cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed"
@@ -92,7 +82,7 @@ export function LoginPage() {
               <button
                 type="button"
                 onClick={() => setShowPassword((v) => !v)}
-                className="absolute right-3 top-1/2 -translate-y-1/2 text-[11px] text-primary shrink-0"
+                style={{ position: 'absolute', right: '12px', top: '50%', transform: 'translateY(-50%)', pointerEvents: 'auto', zIndex: 10 }}
               >
                 {showPassword ? <EyeOff size={14} /> : <Eye size={14} />}
               </button>
@@ -107,7 +97,7 @@ export function LoginPage() {
             <button
               type="submit"
               disabled={busy}
-              className="w-full rounded-button bg-gradient-primary text-white font-semibold py-2.5 text-sm hover:bg-primary/90 transition-colors"
+              className="w-full rounded-[10px] bg-gradient-primary from-primary to-primary/95 text-base font-semibold py-3.5 px-5 text-white cursor-pointer transition-all duration-200 ease-in-out hover:filter-110 hover:shadow-[0_8px_24px_rgba(124,92,255,0.4)] active:scale-95 disabled:opacity-60 disabled:cursor-not-allowed"
             >
               {busy ? 'Signing in...' : 'Sign in'}
             </button>
