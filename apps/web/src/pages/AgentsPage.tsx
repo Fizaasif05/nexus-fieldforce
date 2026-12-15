@@ -1,7 +1,5 @@
 import { useMemo, useState } from 'react';
 import { useAuth } from '../lib/auth';
-import { AuthContext } from '../lib/auth';
-import { Role } from '../lib/api/endpoints';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { motion } from 'framer-motion';
 import {
@@ -90,8 +88,8 @@ function pdfUrl(visitId: string) {
 
 export function AgentsPage() {
   const { user } = useAuth();
-  const role: Role = user?.role ?? 'manager';
-  if (role === 'distributor') {
+  const isDistributor = user?.role === 'distributor';
+  if (isDistributor) {
     return (
       <div className="min-h-screen bg-surface flex items-center justify-center p-6">
         <div className="text-center">
@@ -191,7 +189,7 @@ export function AgentsPage() {
         title="Agents"
         subtitle="Field agents in your distributor scope."
         action={
-          role !== 'distributor' ? (
+          !isDistributor ? (
             <button
               onClick={() => {
                 setErr(null);
@@ -250,7 +248,7 @@ export function AgentsPage() {
                   <motion.tr
                     key={a.id}
                     variants={fadeUp}
-                    onClick={() => role !== 'distributor' && setSelected(a)}
+                    onClick={() => !isDistributor && setSelected(a)}
                     className="cursor-pointer transition-all duration-200 hover:bg-white/[0.05] hover:scale-[1.01] origin-left"
                   >
                     <td className="px-4 py-3">
@@ -267,7 +265,7 @@ export function AgentsPage() {
                       <StatusBadge value={a.isActive === false ? 'Inactive' : 'Active'} />
                     </td>
                     <td className="px-4 py-3">
-                      {role !== 'distributor' ? (
+                      {!isDistributor ? (
                         <button
                           onClick={(e) => {
                             e.stopPropagation();

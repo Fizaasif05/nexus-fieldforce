@@ -1,5 +1,5 @@
 ﻿import { useQuery } from '@tanstack/react-query';
-import { motion } from 'framer-motion';
+import { useState } from 'react';
 import {
   AlertTriangle,
   ClipboardList,
@@ -11,9 +11,8 @@ import {
   Users,
 } from 'lucide-react';
 import { getManagerDashboard } from '../lib/api/endpoints';
-import { PageHeader, StatCard, EmptyState, stagger, fadeUp } from '../components/ui';
+import { PageHeader, StatCard, EmptyState } from '../components/ui';
 import { useAuth } from '../lib/auth';
-import { useMemo } from 'react';
 
 function fmtMoney(v: number) {
   return `Rs ${Number(v || 0).toLocaleString()}`;
@@ -22,20 +21,8 @@ function fmtTime(iso: string) {
   const d = new Date(iso);
   return Number.isNaN(d.getTime()) ? iso : d.toLocaleString();
 }
-function fmtDateRange(date: string | null, period: 'week' | 'month' | 'year') {
-  if (!date) return '--';
-  const d = new Date(date);
-  const now = new Date();
-  const diffMs = now.getTime() - d.getTime();
-  const diffDays = diffMs / (1000 * 60 * 60 * 24);
-  if (period === 'week') {
-    return `${Math.round(diffDays / 7)}w ago`;
-  } else if (period === 'month') {
-    return `${Math.round(diffDays / 30)}mo ago`;
-  } else {
-    return `${Math.round(diffDays / 365)}y ago`;
-  }
-}
+/** Format a number with commas, defaulting to 0 for null/undefined. */
+const fmt = (v: number | undefined | null) => Number(v || 0).toLocaleString();
 
 export function DashboardPage() {
   const { user } = useAuth();
@@ -46,15 +33,6 @@ export function DashboardPage() {
   });
 
   const [period, setPeriod] = useState<'week' | 'month' | 'year'>('week');
-  const greeting = (() => {
-    const h = new Date().getHours();
-    if (h < 12) return 'Good morning';
-    if (h < 18) return 'Good afternoon';
-    return 'Good evening';
-  })();
-
-  // Helper to format numbers with commas
-  const fmt = (v: number) => Number(v || 0).toLocaleString();
 
   return (
     <div className="min-h-screen bg-background">
@@ -119,7 +97,7 @@ export function DashboardPage() {
           <StatCard
             label="Pending visits"
             value={data?.pendingVisits ?? 0}
-            hint={data?.pendingVisits > 0 ? 'Needs attention' : 'All clear'}
+            hint={(data?.pendingVisits ?? 0) > 0 ? 'Needs attention' : 'All clear'}
             icon={<MapPin size={16} />}
           />
           <StatCard
@@ -141,8 +119,8 @@ export function DashboardPage() {
           <StatCard
             label="Completion"
             value={
-              data?.visitsPlanned > 0
-                ? `${Math.round(((data?.visitsDone ?? 0) / data?.visitsPlanned) * 100)}%`
+              (data?.visitsPlanned ?? 0) > 0
+                ? `${Math.round(((data?.visitsDone ?? 0) / (data?.visitsPlanned ?? 1)) * 100)}%`
                 : '0%'
             }
             hint="Visits completed"
@@ -178,9 +156,7 @@ export function DashboardPage() {
               <circle cx="200" cy="60" r="5" fill="primary" />
             </svg>
           </div>
-          <div className="mt-2 text-sm text-muted">
-            Q1: $${fmt(data?.salesThisWeek ?? 0)} • Q2: $${fmt(data?.salesLastWeek ?? 0)}
-          </div>
+          <div className="mt-2 text-sm text-muted">Revenue: Rs {fmt(data?.totalRevenue ?? 0)}</div>
         </div>
 
         {/* Visits & Orders Bar Chart */}
@@ -207,7 +183,7 @@ export function DashboardPage() {
             </svg>
           </div>
           <div className="mt-2 text-sm text-muted">
-            Visits: ${fmt(data?.visitsDone ?? 0)} • Orders: ${fmt(data?.ordersToday ?? 0)}
+            Visits: {fmt(data?.visitsDone ?? 0)} | Orders: {fmt(data?.ordersToday ?? 0)}
           </div>
         </div>
 
@@ -261,14 +237,15 @@ export function DashboardPage() {
               Failed to load activity.
             </div>
           )}
-          {data && data.recentActivity.length === 0 ? (
+          {!isLoading && !isError && (data?.recentActivity?.length ?? 0) === 0 ? (
             <div className="p-4">
               <EmptyState
                 title="No recent activity"
                 detail="Agent check-ins will appear here in real time."
               />
             </div>
-          ) : (
+          ) : null}
+          {!isLoading && !isError && data && data.recentActivity.length > 0 && (
             <div className="divide-y divide-white/5 max-h-80 overflow-auto">
               {data.recentActivity.map((a) => (
                 <div

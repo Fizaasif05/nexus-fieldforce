@@ -1,11 +1,8 @@
-﻿import { useEffect, useMemo, useContext } from 'react';
-import { AuthContext } from '../lib/auth';
-import { Role } from '../lib/api/endpoints';
+﻿import { useEffect, useMemo } from 'react';
 import { useQueryClient, useQuery } from '@tanstack/react-query';
 import { motion } from 'framer-motion';
-import { MapPin, Radio, RefreshCw, Wifi, MapPin as MapPinSolid } from 'lucide-react';
-import { getLiveAgents, type LiveAgent, type Order } from '../lib/api/endpoints';
-import { getOrders } from '../lib/api/endpoints';
+import { MapPin, RefreshCw, MapPin as MapPinSolid, ShoppingCart } from 'lucide-react';
+import { getLiveAgents, getOrders, type LiveAgent, type Order } from '../lib/api/endpoints';
 import { PageHeader, StatCard, EmptyState, stagger, fadeUp } from '../components/ui';
 import { createSocket } from '../lib/socket';
 import { useAuth } from '../lib/auth';
@@ -17,10 +14,14 @@ function fmtTime(iso: string) {
   return Number.isNaN(d.getTime()) ? iso : d.toLocaleString();
 }
 
+function fmtMoney(v: number) {
+  return Number(v || 0).toLocaleString();
+}
+
 export function LiveAgentsPage() {
   const { user } = useAuth();
-  const role: Role = user?.role ?? 'manager';
-  if (role === 'distributor') {
+  const isDistributor = user?.role === 'distributor';
+  if (isDistributor) {
     return (
       <div className="min-h-screen bg-surface flex items-center justify-center p-6">
         <div className="text-center">
@@ -50,11 +51,7 @@ export function LiveAgentsPage() {
     refetchInterval: 30000,
   });
 
-  const {
-    data: orders = [],
-    isLoading: oLoading,
-    isError: oError,
-  } = useQuery({
+  const { data: orders = [] } = useQuery({
     queryKey: ['orders'],
     queryFn: getOrders,
     refetchInterval: 30000,
@@ -108,13 +105,20 @@ export function LiveAgentsPage() {
 
   const hasToken = Boolean(getAccessToken());
 
-  // Build a map of agent info from orders for today
-  const todayOrders = useMemo(() => {
-    const today = new Date().toISOString().split('T')[0];
-    return orders
-      .filter((o) => o.date && o.date.startsWith(today.split('-').join('/')))
-      .sort((a, b) => (b.totalAmount ?? 0) - (a.totalAmount ?? 0));
-  }, [orders]);
+  const today = new Date().toISOString().slice(0, 10);
+  const todayOrdersByAgent = useMemo(() => {
+    const map = new Map<string, { count: number; sales: number }>();
+    (orders || []).forEach((o) => {
+      const d = o.placedAt ? new Date(o.placedAt).toISOString().slice(0, 10) : '';
+      if (d !== today) return;
+      const id = String(o.agentId);
+      const prev = map.get(id) || { count: 0, sales: 0 };
+      prev.count += 1;
+      prev.sales += o.totalAmount || 0;
+      map.set(id, prev);
+    });
+    return map;
+  }, [orders, today]);
 
   return (
     <div>
@@ -127,7 +131,7 @@ export function LiveAgentsPage() {
               <MapPinSolid size={15} />
               <input
                 type="date"
-                value={/* today's date */}
+                value={today}
                 disabled
                 className="bg-transparent text-text outline-none text-sm"
               />
@@ -160,7 +164,7 @@ export function LiveAgentsPage() {
             <span className="text-sm font-medium">Live map</span>
           </div>
           <div className="h-[420px]">
-            <AgentMap agents={agents} heatmapOrders={heatmapData} showDots={true} />
+            <AgentMap agents={agents} heatmapOrders={heatmapData} />
           </div>
         </div>
 
@@ -190,9 +194,9 @@ export function LiveAgentsPage() {
               </div>
             )}
             {agents.map((a) => {
-              const todayOrder = todayOrders.find((o) => o.agentId === a.agentId);
-              const todayVisits = (todayOrder?.visits || []).length;
-              const todaySales = todayOrder?.totalAmount ?? 0;
+              const stats = todayOrdersByAgent.get(a.agentId);
+              const todayOrdersCount = stats?.count ?? 0;
+              const todaySales = stats?.sales ?? 0;
 
               return (
                 <motion.div
@@ -228,12 +232,12 @@ export function LiveAgentsPage() {
                       <div className="mt-2">
                         <div className="flex items-center gap-2 text-sm">
                           <span className="flex items-center gap-1">
-                            <MapPin size={12} className="text-green-500 shrink-0" />
-                            Visits: {todayVisits}
+                            <ShoppingCart size={12} className="text-green-500 shrink-0" />
+                            Orders today: {todayOrdersCount}
                           </span>
                           <span className="flex items-center gap-1">
                             <ShoppingCart size={12} className="text-green-500 shrink-0" />
-                            Sales: ${fmt(todaySales)}
+                            Sales: Rs {fmtMoney(todaySales)}
                           </span>
                         </div>
                       </div>
