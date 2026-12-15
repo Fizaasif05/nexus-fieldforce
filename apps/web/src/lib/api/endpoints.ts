@@ -258,6 +258,95 @@ export function getAgentDashboard(period: AgentPeriod) {
   );
 }
 
+export interface AttendanceRecord {
+  _id: string;
+  agentId: string;
+  distributorId: string;
+  date: string;
+  timeIn: string;
+  timeOut: string | null;
+  createdAt?: string;
+  updatedAt?: string;
+}
+export interface MyAttendance {
+  records: AttendanceRecord[];
+  today: AttendanceRecord | null;
+}
+export function getMyAttendance(params?: { from?: string; to?: string; limit?: number }) {
+  return apiGet<MyAttendance>('/attendance/my', params as Record<string, unknown> | undefined);
+}
+export function clockIn() {
+  return apiPost<{ attendance: AttendanceRecord }>('/attendance/time-in', {});
+}
+export function clockOut() {
+  return apiPost<{ attendance: AttendanceRecord }>('/attendance/time-out', {});
+}
+
+export type LeaveType = 'casual' | 'sick' | 'annual' | 'unpaid';
+export type LeaveStatus = 'Pending' | 'Approved' | 'Rejected' | 'Cancelled';
+export interface LeaveUser {
+  _id: string;
+  name?: string;
+  email?: string;
+  phone?: string;
+}
+export interface LeaveRequest {
+  _id: string;
+  agentId: string | LeaveUser;
+  distributorId: string;
+  type: LeaveType;
+  startDate: string;
+  endDate: string;
+  reason: string;
+  status: LeaveStatus;
+  reviewedBy: string | LeaveUser | null;
+  reviewedAt: string | null;
+  reviewNote?: string;
+  createdAt?: string;
+  updatedAt?: string;
+}
+export interface LeaveSummary {
+  year: number;
+  total: number;
+  pending: number;
+  approved: number;
+  rejected: number;
+  cancelled: number;
+  approvedDays: number;
+}
+export interface MyLeaves {
+  records: LeaveRequest[];
+  summary: LeaveSummary;
+}
+export function getMyLeaves(params?: { status?: LeaveStatus; year?: number; limit?: number }) {
+  return apiGet<MyLeaves>('/leaves/my', params as Record<string, unknown> | undefined);
+}
+export interface ApplyLeavePayload {
+  type: LeaveType;
+  startDate: string;
+  endDate: string;
+  reason: string;
+}
+export function applyLeave(payload: ApplyLeavePayload) {
+  return apiPost<{ leave: LeaveRequest }>('/leaves', payload);
+}
+export function cancelLeave(id: string) {
+  return apiRequest<{ leave: LeaveRequest }>(`/leaves/${id}`, { method: 'DELETE' });
+}
+export function getManagerLeaves(params?: { status?: LeaveStatus; limit?: number }) {
+  return apiGet<{ leaves: LeaveRequest[] }>(
+    '/manager/leaves',
+    params as Record<string, unknown> | undefined,
+  ).then((d) => d.leaves);
+}
+export interface ReviewLeavePayload {
+  status: 'Approved' | 'Rejected';
+  note?: string;
+}
+export function reviewLeave(id: string, payload: ReviewLeavePayload) {
+  return apiPost<{ leave: LeaveRequest }>(`/manager/leaves/${id}/review`, payload);
+}
+
 export function getHealth() {
   return apiGet<{ status: string; service: string; db?: string; time: string }>('/health');
 }

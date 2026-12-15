@@ -1,5 +1,6 @@
 ﻿import { NavLink } from 'react-router-dom';
 import {
+  CalendarDays,
   LayoutDashboard,
   LogOut,
   MapPinned,
@@ -39,6 +40,7 @@ const managerItems = [
   { to: '/live-agents', label: 'Live agents', icon: Radio },
   { to: '/orders', label: 'Orders', icon: ShoppingBag },
   { to: '/agents', label: 'Agents', icon: Users },
+  { to: '/manager/leaves', label: 'Leaves', icon: CalendarDays },
   { to: '/routes', label: 'Routes', icon: Route },
   { to: '/shops', label: 'Shops', icon: Store },
   { to: '/settings', label: 'Settings', icon: Settings },

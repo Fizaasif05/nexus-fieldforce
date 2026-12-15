@@ -5,19 +5,27 @@ import { useAuth } from '../../lib/auth';
 import { cn } from '../../lib/utils';
 import branding from '../../lib/branding';
 
-const mobileItems = [
+const managerMobileItems = [
   { to: '/dashboard', label: 'Dashboard' },
   { to: '/live-agents', label: 'Live agents' },
   { to: '/orders', label: 'Orders' },
   { to: '/agents', label: 'Agents' },
+  { to: '/manager/leaves', label: 'Leaves' },
   { to: '/routes', label: 'Routes' },
   { to: '/shops', label: 'Shops' },
   { to: '/settings', label: 'Settings' },
 ];
 
+const distributorMobileItems = [
+  { to: '/dashboard', label: 'Dashboard' },
+  { to: '/orders', label: 'Orders' },
+  { to: '/routes', label: 'Routes' },
+];
+
 export function Topbar() {
   const { user, logout } = useAuth();
   const [open, setOpen] = useState(false);
+  const mobileItems = user?.role === 'distributor' ? distributorMobileItems : managerMobileItems;
 
   return (
     <header className="border-b border-white/10 bg-surface/40 backdrop-blur-md sticky top-0 z-20">
