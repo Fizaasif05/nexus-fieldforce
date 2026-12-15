@@ -11,3 +11,5 @@ export const DEFAULT_BRANDING: BrandingData = {
   lightLogo: null,
   favicon: '/favicon.ico',
 };
+
+export default DEFAULT_BRANDING;

@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { NavLink } from 'react-router-dom';
 import { useAuth } from '../../lib/auth';
 import { cn } from '../../lib/utils';
-import { branding } from '../../lib/branding';
+import branding from '../../lib/branding';
 
 const mobileItems = [
   { to: '/dashboard', label: 'Dashboard' },

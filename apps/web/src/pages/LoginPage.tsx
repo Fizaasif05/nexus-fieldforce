@@ -2,7 +2,7 @@ import { useState, type FormEvent } from 'react';
 import { Navigate, useLocation, useNavigate } from 'react-router-dom';
 import { MapPin, ShieldCheck } from 'lucide-react';
 import { useAuth } from '../lib/auth';
-import { branding } from '../lib/branding';
+import branding from '../lib/branding';
 
 export function LoginPage() {
   const { status, login } = useAuth();

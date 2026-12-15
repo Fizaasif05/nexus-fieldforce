@@ -1,6 +1,6 @@
-import type { Request, Response, NextFunction } from 'express';
+﻿import type { Request, Response, NextFunction } from 'express';
 import { AppError } from '../lib/errors.js';
-import type { Role } from '@nexus/shared-types';
+import type { AuthUser } from './auth.js';
 
 // Module names for permission checking
 export type Module = 'agents' | 'routes' | 'shops' | 'live-agents' | 'settings' | 'reports';
@@ -23,7 +23,7 @@ const defaultPermissions: Record<Module, Permission> = {
  * Returns true if the user has the permission, false if denied (403).
  */
 export function checkPermission(
-  req: import('express').Request,
+  req: Request & { user?: AuthUser },
   module: Module,
   permission: Permission,
 ): boolean {
@@ -52,7 +52,7 @@ export function checkPermission(
  * Usage: requirePermission('agents', 'read') or requirePermission('agents', 'write')
  */
 export function requirePermission(module: Module, permission: Permission) {
-  return (req: import('express').Request, res: Response, next: NextFunction) => {
+  return (req: Request & { user?: AuthUser }, res: Response, next: NextFunction) => {
     if (!req.user) {
       return next(new AppError('Unauthorized', 401, 'UNAUTHORIZED'));
     }
@@ -66,4 +66,3 @@ export function requirePermission(module: Module, permission: Permission) {
     next();
   };
 }
-EOF;

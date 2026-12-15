@@ -15,7 +15,7 @@ import {
 import { cn } from '../../lib/utils';
 import { useTheme } from '../../lib/theme';
 import { useAuth } from '../../lib/auth';
-import { branding } from '../../lib/branding';
+import branding from '../../lib/branding';
 import { SessionUser } from '../../lib/api/endpoints';
 
 const items = [

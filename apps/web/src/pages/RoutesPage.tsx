@@ -144,7 +144,7 @@ export function RoutesPage() {
         title="Routes"
         subtitle="Planned routes for the selected day."
         action={
-          role !== 'distributor' ? (
+          (role as Role) !== 'distributor' ? (
             <div className="flex items-center gap-2 flex-wrap">
               <label className="inline-flex items-center gap-2 px-3 py-2 rounded-button border border-white/10 bg-surface/60 text-sm text-muted">
                 <CalendarDays size={15} />
@@ -220,7 +220,7 @@ export function RoutesPage() {
                 </div>
                 <div className="flex items-center gap-2">
                   <StatusBadge value={r.status} />
-                  {role !== 'distributor' ? (
+                  {(role as Role) !== 'distributor' ? (
                     <button
                       onClick={() => {
                         if (window.confirm('Delete this route? This cannot be undone.'))
